@@ -1,5 +1,5 @@
 import './style.css'
-import { mat4 } from 'gl-matrix'
+// import { mat4 } from 'gl-matrix'
 
 function initShaderProgram(gl: WebGL2RenderingContext, vSource: string, fSource: string) {
   const vShader = loadShader(gl, gl.VERTEX_SHADER, vSource)
@@ -33,6 +33,7 @@ function initShaderProgram(gl: WebGL2RenderingContext, vSource: string, fSource:
 
 async function initApp() {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement
+  canvas.onwheel = (e: WheelEvent) => e.preventDefault()
   canvas.height = window.innerHeight
   canvas.width = window.innerWidth
   const gl: WebGL2RenderingContext = canvas.getContext('webgl2')
@@ -47,10 +48,10 @@ async function initApp() {
   const shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
   const vertexPosition = gl.getAttribLocation(shaderProgram, 'aVertexPosition')
 
-  const bufferData = initBuffers()
-  drawScene(gl, bufferData)
+  const positionBuffer = initBuffer()
+  drawScene(gl, positionBuffer)
 
-  function drawScene(gl: WebGL2RenderingContext, buffers) {
+  function drawScene(gl: WebGL2RenderingContext, buffer: WebGLBuffer) {
     gl.clearColor(0.0, 0.0, 0.0, 1.0)
     gl.clearDepth(1.0)
     gl.enable(gl.DEPTH_TEST)
@@ -58,7 +59,7 @@ async function initApp() {
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position)
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
     gl.vertexAttribPointer(vertexPosition, 2, gl.FLOAT, false, 0, 0)
     gl.enableVertexAttribArray(vertexPosition)
 
@@ -72,21 +73,15 @@ async function initApp() {
     gl.drawArrays(gl.TRIANGLE_STRIP, offset, vertexCount)
   }
 
-  function initBuffers() {
+  function initBuffer() {
     const positionBuffer = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
 
-    // prettier-ignore
-    const vertices = [
-      1.0, 1.0,/*  1.0, */
-      -1.0, 1.0, /* -1.0, */
-      1.0, -1.0,/*  1.0, */
-      -1.0, -1.0, /* -1.0, */
-    ]
+    const vertices = [1.0, 1.0, -1.0, 1.0, 1.0, -1.0, -1.0, -1.0]
 
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW)
 
-    return { position: positionBuffer }
+    return positionBuffer
   }
 }
 

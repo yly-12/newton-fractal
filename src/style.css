@@ -7,15 +7,3 @@ body {
   margin: 0;
   overflow: hidden;
 }
-
-/* #app {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 60vh;
-} */
-
-#canvas {
-  /* width: 100vw;
-  height: 100vh; */
-}
