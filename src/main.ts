@@ -11,6 +11,7 @@ function initShaderProgram(gl: WebGL2RenderingContext, vSource: string, fSource:
   gl.linkProgram(shaderProgram)
 
   if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
+    console.log(gl.getProgramInfoLog(shaderProgram))
     alert('Unable to initialize the shader program: ' + gl.getProgramInfoLog(shaderProgram))
     return null
   }
@@ -21,6 +22,7 @@ function initShaderProgram(gl: WebGL2RenderingContext, vSource: string, fSource:
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      // console.log(gl.getProgramInfoLog(shader))
       alert('An error occurred compiling the shaders: ' + gl.getShaderInfoLog(shader))
       gl.deleteShader(shader)
       return null
@@ -43,21 +45,12 @@ async function initApp() {
   const fragmentShaderSource = await (await fetch('/src/shaders/fragment.glsl')).text()
 
   const shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
+  const vertexPosition = gl.getAttribLocation(shaderProgram, 'aVertexPosition')
 
-  const programInfo = {
-    program: shaderProgram,
-    attribLocations: {
-      vertexPosition: gl.getAttribLocation(shaderProgram, 'aVertexPosition'),
-    },
-    uniformLocations: {
-      projectionMatrix: gl.getUniformLocation(shaderProgram, 'uPMatrix'),
-      modelViewMatrix: gl.getUniformLocation(shaderProgram, 'uMVMatrix'),
-    },
-  }
   const bufferData = initBuffers()
-  drawScene(gl, programInfo, bufferData)
+  drawScene(gl, bufferData)
 
-  function drawScene(gl: WebGL2RenderingContext, programInfo, buffers) {
+  function drawScene(gl: WebGL2RenderingContext, buffers) {
     gl.clearColor(0.0, 0.0, 0.0, 1.0)
     gl.clearDepth(1.0)
     gl.enable(gl.DEPTH_TEST)
@@ -65,39 +58,14 @@ async function initApp() {
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
-    const projectionMatrix = mat4.create()
-    mat4.perspective(
-      projectionMatrix,
-      (45 * Math.PI) / 180,
-      gl.canvas.clientWidth / gl.canvas.clientHeight,
-      0.1,
-      100.0
-    )
-
-    const modelViewMatrix = mat4.create()
-    mat4.translate(modelViewMatrix, modelViewMatrix, [-0.0, 0.0, -10.0])
-
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position)
-    {
-      const numComponents = 3
-      const type = gl.FLOAT
-      const normalize = false
-      const stride = 0
-      const offset = 0
-      gl.vertexAttribPointer(
-        programInfo.attribLocations.vertexPosition,
-        numComponents,
-        type,
-        normalize,
-        stride,
-        offset
-      )
-      gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition)
-    }
+    gl.vertexAttribPointer(vertexPosition, 2, gl.FLOAT, false, 0, 0)
+    gl.enableVertexAttribArray(vertexPosition)
 
-    gl.useProgram(programInfo.program)
-    gl.uniformMatrix4fv(programInfo.uniformLocations.projectionMatrix, false, projectionMatrix)
-    gl.uniformMatrix4fv(programInfo.uniformLocations.modelViewMatrix, false, modelViewMatrix)
+    gl.useProgram(shaderProgram)
+
+    gl.uniform1f(gl.getUniformLocation(shaderProgram, 'width'), canvas.width)
+    gl.uniform1f(gl.getUniformLocation(shaderProgram, 'height'), canvas.height)
 
     const offset = 0
     const vertexCount = 4
@@ -110,10 +78,10 @@ async function initApp() {
 
     // prettier-ignore
     const vertices = [
-      1.0, 1.0, 1.0,
-      -1.0, 1.0, -1.0,
-      1.0, -1.0, 1.0,
-      -1.0, -1.0, -1.0,
+      1.0, 1.0,/*  1.0, */
+      -1.0, 1.0, /* -1.0, */
+      1.0, -1.0,/*  1.0, */
+      -1.0, -1.0, /* -1.0, */
     ]
 
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW)

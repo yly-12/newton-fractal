@@ -1,7 +1,8 @@
-attribute vec4 aVertexPosition;
-uniform mat4 uMVMatrix;
-uniform mat4 uPMatrix;
+#version 300 es
+precision mediump float;
+
+in vec4 aVertexPosition;
 
 void main() {
-  gl_Position = uPMatrix * uMVMatrix * aVertexPosition;
+  gl_Position = aVertexPosition;
 }
