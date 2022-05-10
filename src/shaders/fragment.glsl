@@ -4,6 +4,8 @@ precision highp float;
 uniform float width;
 uniform float height;
 
+uniform int steps;
+
 out vec4 outColor;
 
 /* [ac-bd, bc+ad] */
@@ -13,34 +15,16 @@ vec2 mul(vec2 a, vec2 b) {
 /* [(ac+bd)/c^2+d^2, (bc-ad)/c^2+d^2] */
 vec2 div(vec2 a, vec2 b) {
   float d = b.x * b.x + b.y * b.y;
-  if(d == 0.0) {
-    return vec2(10000.0, 10000);
-  }
+  // if(d == 0.0) {
+  //   return vec2(10000.0, 10000);
+  // }
   return vec2((a.x * b.x + a.y * b.y) / d, (a.y * b.x - a.x * b.y) / d);
 }
 
-#define abs(a) length(a)
-
-float arg(vec2 z) {
-  if(z == vec2(0, 0)) {
-    return 10000.0;
-  }
-  return atan(z.y, z.x);
-}
-
-vec2 c_pow(vec2 a, vec2 b) {
-  float r = abs(a);
-  float theta = arg(a);
-
-  float r_ = pow(r, b.x);
-  float theta_ = theta * b.x;
-
-  if(b.y != 0.0) {
-    r_ *= exp(-b.y * theta);
-    theta_ += b.y * log(r);
-  }
-
-  return vec2(r_ * cos(theta_), r_ * sin(theta_));
+vec2 c_pow(vec2 a, float b) {
+  float r = pow(length(a), b);
+  float theta = atan(a.y, a.x) * b;
+  return vec2(r * cos(theta), r * sin(theta));
 }
 
 vec4 red = vec4(1, 0, 0, 1);
@@ -56,7 +40,7 @@ vec4 newtonsMethod(vec2 point) {
   vec2 root1 = vec2(1.0, 0.0);
   vec2 root2 = vec2(-0.5, 0.8660254);
   vec2 root3 = vec2(-0.5, -0.8660254);
-  int steps = 50;
+  // int steps = 1;
 
   float pdist1 = distance(z, root1);
   float pdist2 = distance(z, root2);
@@ -66,21 +50,9 @@ vec4 newtonsMethod(vec2 point) {
     return vec4(1.0, 1.0, 1.0, 1.0);
   }
 
-  /*
-    f = z^3 - 1
-    fp = 3z^2
-    point = point - f / fp
-          = z - (z^3 - 1) / 3z^2
-
-    roots = [
-      [1.0, 0.0],
-      [-0.5, 0.8660254],
-      [-0.5, -0.8660254],
-    ]
-  */
   for(int i = 0; i < steps; i++) {
-    vec2 f = c_pow(z, vec2(3.0, 0)) - vec2(1.0, 0.0);
-    vec2 fp = c_pow(z, vec2(2.0, 0)) * 3.0;
+    vec2 f = c_pow(z, 3.0) - vec2(1.0, 0.0);
+    vec2 fp = c_pow(z, 2.0) * 3.0;
     vec2 fByfp = div(f, fp);
     z1 = z - fByfp;
     z = z1.xy;
