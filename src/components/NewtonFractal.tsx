@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react'
 
-export default function NewtonFractal() {
-  const [iterations, setIterations] = useState(50)
+let shaderProgram: WebGLProgram = null
+let gl: WebGL2RenderingContext = null
 
-  /** init */
+export interface Props {
+  iterations: number
+}
+
+export default function NewtonFractal(props: Props) {
+  const { iterations } = props
+  /** Init and draw */
   useEffect(() => {
-    console.log('init')
     const canvas = document.getElementById('canvas') as HTMLCanvasElement
     initGL(canvas, { iterations })
+  }, [])
+
+  /** Update scene */
+  useEffect(() => {
+    if (shaderProgram) {
+      updateScene(window.innerWidth, window.innerHeight, iterations)
+    }
   }, [iterations])
 
   return (
     <>
       <canvas id='canvas' />
-      <input
+      {/* <input
         className='fixed top-0 right-0'
         type='number'
         min={0}
@@ -21,7 +33,7 @@ export default function NewtonFractal() {
         step={1}
         value={iterations}
         onChange={e => setIterations(Number(e.target.value))}
-      />
+      /> */}
     </>
   )
 }
@@ -29,7 +41,7 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
   canvas.onwheel = (e: WheelEvent) => e.preventDefault()
   canvas.height = window.innerHeight
   canvas.width = window.innerWidth
-  const gl: WebGL2RenderingContext = canvas.getContext('webgl2')
+  gl = canvas.getContext('webgl2')
 
   if (!gl) {
     throw new Error('WebGL 2 not supported')
@@ -38,13 +50,13 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
   const vertexShaderSource = await (await fetch('/src/shaders/vertex.glsl')).text()
   const fragmentShaderSource = await (await fetch('/src/shaders/fragment.glsl')).text()
 
-  const shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
+  shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
   const vertexPosition = gl.getAttribLocation(shaderProgram, 'aVertexPosition')
 
   const positionBuffer = initBuffer()
-  drawScene(gl, positionBuffer)
+  drawScene(gl, positionBuffer, shaderProgram)
 
-  function drawScene(gl: WebGL2RenderingContext, buffer: WebGLBuffer) {
+  function drawScene(gl: WebGL2RenderingContext, buffer: WebGLBuffer, shaderProgram: WebGLProgram) {
     gl.clearColor(0.0, 0.0, 0.0, 1.0)
     gl.clearDepth(1.0)
     gl.enable(gl.DEPTH_TEST)
@@ -54,17 +66,11 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
 
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
     gl.vertexAttribPointer(vertexPosition, 2, gl.FLOAT, false, 0, 0)
-    gl.enableVertexAttribArray(vertexPosition)
+    gl.enableVertexAttribArray(gl.getAttribLocation(shaderProgram, 'aVertexPosition'))
 
     gl.useProgram(shaderProgram)
 
-    gl.uniform1f(gl.getUniformLocation(shaderProgram, 'width'), canvas.width)
-    gl.uniform1f(gl.getUniformLocation(shaderProgram, 'height'), canvas.height)
-    gl.uniform1i(gl.getUniformLocation(shaderProgram, 'steps'), opts.iterations)
-
-    const offset = 0
-    const vertexCount = 4
-    gl.drawArrays(gl.TRIANGLE_STRIP, offset, vertexCount)
+    updateScene(canvas.width, canvas.height, opts.iterations)
   }
 
   function initBuffer() {
@@ -77,6 +83,16 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
 
     return positionBuffer
   }
+}
+
+function updateScene(width: number, height: number, iterations: number) {
+  gl.uniform1f(gl.getUniformLocation(shaderProgram, 'width'), width)
+  gl.uniform1f(gl.getUniformLocation(shaderProgram, 'height'), height)
+  gl.uniform1i(gl.getUniformLocation(shaderProgram, 'iterations'), iterations)
+
+  const offset = 0
+  const vertexCount = 4
+  gl.drawArrays(gl.TRIANGLE_STRIP, offset, vertexCount)
 }
 
 function initShaderProgram(
@@ -111,12 +127,3 @@ function initShaderProgram(
     return shader
   }
 }
-
-// window.onload = initApp
-
-// window.onresize = () => {
-//   const canvas = document.getElementById('canvas') as HTMLCanvasElement
-//   canvas.width = window.innerWidth
-//   canvas.height = window.innerHeight
-//   // initApp()
-// }

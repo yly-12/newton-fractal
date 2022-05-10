@@ -4,7 +4,7 @@ precision highp float;
 uniform float width;
 uniform float height;
 
-uniform int steps;
+uniform int iterations;
 
 out vec4 outColor;
 
@@ -50,7 +50,7 @@ vec4 newtonsMethod(vec2 point) {
     return vec4(1.0, 1.0, 1.0, 1.0);
   }
 
-  for(int i = 0; i < steps; i++) {
+  for(int i = 0; i < iterations; i++) {
     vec2 f = c_pow(z, 3.0) - vec2(1.0, 0.0);
     vec2 fp = c_pow(z, 2.0) * 3.0;
     vec2 fByfp = div(f, fp);
