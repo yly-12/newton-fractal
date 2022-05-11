@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { roots as defaultRootsList, colors } from '../config/config'
 
 let shaderProgram: WebGLProgram = null
 let gl: WebGL2RenderingContext = null
@@ -9,31 +10,23 @@ export interface Props {
 
 export default function NewtonFractal(props: Props) {
   const { iterations } = props
+  const [order, setOrder] = useState(4)
   /** Init and draw */
   useEffect(() => {
     const canvas = document.getElementById('canvas') as HTMLCanvasElement
-    initGL(canvas, { iterations })
+    initGL(canvas, { iterations, order })
   }, [])
 
   /** Update scene */
   useEffect(() => {
     if (shaderProgram) {
-      updateScene(window.innerWidth, window.innerHeight, iterations)
+      updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[order])
     }
   }, [iterations])
 
   return (
     <>
       <canvas id='canvas' />
-      {/* <input
-        className='fixed top-0 right-0'
-        type='number'
-        min={0}
-        max={500}
-        step={1}
-        value={iterations}
-        onChange={e => setIterations(Number(e.target.value))}
-      /> */}
     </>
   )
 }
@@ -70,7 +63,7 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
 
     gl.useProgram(shaderProgram)
 
-    updateScene(canvas.width, canvas.height, opts.iterations)
+    updateScene(canvas.width, canvas.height, opts.iterations, defaultRootsList[opts.order])
   }
 
   function initBuffer() {
@@ -85,10 +78,13 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
   }
 }
 
-function updateScene(width: number, height: number, iterations: number) {
+function updateScene(width: number, height: number, iterations: number, roots: Array<number[]>) {
   gl.uniform1f(gl.getUniformLocation(shaderProgram, 'width'), width)
   gl.uniform1f(gl.getUniformLocation(shaderProgram, 'height'), height)
   gl.uniform1i(gl.getUniformLocation(shaderProgram, 'iterations'), iterations)
+  gl.uniform2fv(gl.getUniformLocation(shaderProgram, 'roots'), roots.flat())
+  gl.uniform1i(gl.getUniformLocation(shaderProgram, 'rootCount'), roots.length)
+  gl.uniform3fv(gl.getUniformLocation(shaderProgram, 'colors'), colors.flat())
 
   const offset = 0
   const vertexCount = 4
