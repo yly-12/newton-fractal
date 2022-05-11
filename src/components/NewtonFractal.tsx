@@ -6,11 +6,12 @@ let gl: WebGL2RenderingContext = null
 
 export interface Props {
   iterations: number
+  order: number
 }
 
 export default function NewtonFractal(props: Props) {
-  const { iterations } = props
-  const [order, setOrder] = useState(4)
+  const { iterations, order } = props
+  // const [order, setOrder] = useState(4)
   /** Init and draw */
   useEffect(() => {
     const canvas = document.getElementById('canvas') as HTMLCanvasElement
@@ -22,7 +23,7 @@ export default function NewtonFractal(props: Props) {
     if (shaderProgram) {
       updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[order])
     }
-  }, [iterations])
+  }, [iterations, order])
 
   return (
     <>

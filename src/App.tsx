@@ -5,6 +5,7 @@ import { useState } from 'react'
 function App() {
   const [formData, setFormData] = useState({
     iterations: 50,
+    order: 3
   })
   return (
     <div id='App' className='h-screen w-screen'>

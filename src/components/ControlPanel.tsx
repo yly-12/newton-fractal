@@ -1,6 +1,7 @@
 export interface Props {
   formData: {
     iterations: number
+    order: number
   }
   setFormData: (data: any) => void
 }
@@ -19,7 +20,24 @@ export default function ControlPanel(props: Props) {
               max={500}
               step={1}
               value={props.formData.iterations}
-              onChange={e => props.setFormData({ iterations: Number(e.target.value) })}
+              onChange={e =>
+                props.setFormData({ ...props.formData, iterations: Number(e.target.value) })
+              }
+            />
+          </label>
+        </div>
+        <div>
+          <label htmlFor='order' className='flex justify-between items-center'>
+            Root Count
+            <input
+              type='number'
+              min={2}
+              max={10}
+              step={1}
+              value={props.formData.order}
+              onChange={e =>
+                props.setFormData({ ...props.formData, order: Number(e.target.value) })
+              }
             />
           </label>
         </div>
