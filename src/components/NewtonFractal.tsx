@@ -1,6 +1,10 @@
 import { MouseEvent, useEffect, useState } from 'react'
 import { roots as defaultRootsList, colors } from '../config/config'
 
+import vertexShaderSource from '../shaders/vertex.glsl?raw'
+import fragmentShaderSource from '../shaders/fragment.glsl?raw'
+
+
 let canvas: HTMLCanvasElement = null
 let shaderProgram: WebGLProgram = null
 let gl: WebGL2RenderingContext = null
@@ -96,9 +100,6 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
   if (!gl) {
     throw new Error('WebGL 2 not supported')
   }
-
-  const vertexShaderSource = await (await fetch('/src/shaders/vertex.glsl')).text()
-  const fragmentShaderSource = await (await fetch('/src/shaders/fragment.glsl')).text()
 
   shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
   const vertexPosition = gl.getAttribLocation(shaderProgram, 'aVertexPosition')
