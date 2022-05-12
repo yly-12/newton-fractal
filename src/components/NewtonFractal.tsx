@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { MouseEvent, useEffect, useState } from 'react'
 import { roots as defaultRootsList, colors } from '../config/config'
 
+let canvas: HTMLCanvasElement = null
 let shaderProgram: WebGLProgram = null
 let gl: WebGL2RenderingContext = null
 
@@ -9,12 +10,28 @@ export interface Props {
   order: number
 }
 
+function screenAxisToComplex(x: number, y: number): number[] {
+  return [
+    ((x - canvas.width / 2) / canvas.height) * 2,
+    -((y - canvas.height / 2) / canvas.height) * 2,
+  ]
+}
+interface DragInfo {
+  mode?: 'drag' | 'translate'
+  rootIndex?: number
+  dragging?: boolean
+  lastPoint?: number[]
+}
+
+let dragInfo: DragInfo = {}
+
 export default function NewtonFractal(props: Props) {
   const { iterations, order } = props
-  // const [order, setOrder] = useState(4)
+  const [cursor, setCursor] = useState('default')
+
   /** Init and draw */
   useEffect(() => {
-    const canvas = document.getElementById('canvas') as HTMLCanvasElement
+    canvas = document.getElementById('canvas') as HTMLCanvasElement
     initGL(canvas, { iterations, order })
   }, [])
 
@@ -25,9 +42,48 @@ export default function NewtonFractal(props: Props) {
     }
   }, [iterations, order])
 
+  function checkCursorRoot(x: number, y: number): number {
+    return defaultRootsList[order].findIndex(root => Math.hypot(x - root[0], y - root[1]) < 0.008)
+  }
+
+  const handleMouseDown = (e: MouseEvent) => {
+    const { clientX, clientY } = e
+    const [x, y] = screenAxisToComplex(clientX, clientY)
+    dragInfo.rootIndex = checkCursorRoot(x, y)
+    dragInfo.mode = dragInfo.rootIndex >= 0 ? 'drag' : 'translate'
+    dragInfo.lastPoint = [x, y]
+    dragInfo.dragging = true
+    setCursor(dragInfo.mode === 'drag' ? 'grabbing' : 'move')
+  }
+
+  const handleMouseMove = (e: MouseEvent) => {
+    const { clientX, clientY } = e
+    const [x, y] = screenAxisToComplex(clientX, clientY)
+    if (dragInfo.dragging) {
+      setCursor(dragInfo.mode === 'drag' ? 'grabbing' : 'move')
+      if (dragInfo.mode === 'drag') {
+        defaultRootsList[order][dragInfo.rootIndex] = [x, y]
+        updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[order])
+      }
+    } else {
+      dragInfo.rootIndex = checkCursorRoot(x, y)
+      setCursor(dragInfo.rootIndex >= 0 ? 'grab' : 'default')
+    }
+  }
+
+  const handleMouseUp = (e: MouseEvent) => {
+    dragInfo.dragging = false
+  }
+
   return (
     <>
-      <canvas id='canvas' />
+      <canvas
+        style={{ cursor }}
+        onMouseMove={handleMouseMove}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        id='canvas'
+      />
     </>
   )
 }

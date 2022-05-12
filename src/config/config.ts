@@ -84,6 +84,10 @@ export const roots = [
   ],
 ]
 
+function darker(color: number[], ratio: number) {
+  return color.map(v => v * ratio)
+}
+
 export const colors = [
   [1.0, 0.0, 0.0],
   [0.0, 1.0, 0.0],
@@ -95,4 +99,4 @@ export const colors = [
   [0.0, 0.5, 0.0],
   [0.0, 0.0, 0.5],
   [0.0, 0.0, 0.0],
-]
+].map(color => darker(color, 0.7))

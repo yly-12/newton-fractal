@@ -11,7 +11,7 @@ export default function ControlPanel(props: Props) {
     <div className='control-panel fixed right-0 top-0 w-1/4 h-100 bg-blue-400'>
       <form>
         <div className=''>
-          <label htmlFor='iterations' className='flex justify-between items-center'>
+          <label htmlFor='iterations' className='flex justify-between items-center select-none'>
             iterations
             <input
               className=''
@@ -27,7 +27,7 @@ export default function ControlPanel(props: Props) {
           </label>
         </div>
         <div>
-          <label htmlFor='order' className='flex justify-between items-center'>
+          <label htmlFor='order' className='flex justify-between items-center select-none'>
             Root Count
             <input
               type='number'

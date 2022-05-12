@@ -12,6 +12,8 @@ uniform int iterations;
 
 out vec4 outColor;
 
+#define rootDispRadius 0.008
+
 /* [ac-bd, bc+ad] */
 vec2 mul(vec2 a, vec2 b) {
   return vec2(a.x * b.x - a.y * b.y, a.y * b.x + a.x * b.y);
@@ -23,23 +25,22 @@ vec2 div(vec2 a, vec2 b) {
   return vec2((a.x * b.x + a.y * b.y), (a.y * b.x - a.x * b.y)) / d;
 }
 
-vec4 black = vec4(1, 1, 1, 1);
+vec4 black = vec4(0, 0, 0, 1);
+vec4 white = vec4(1, 1, 1, 1);
 
 vec2 scale(vec2 point, float ratio) {
   return vec2(point.x / ratio, point.y / ratio);
 }
 
 /* return color of point */
-vec4 newtonsMethod(vec2 point) {
+vec4 newtonsMethod(vec2 z) {
 
-  vec2 z = vec2(point);
-
-  // 
-  // for(int i = 0; i < rootCount; i++) {
-  //   float pdist = distance(z, roots[i]);
-  //   if(pdist < 0.001)
-  //     return black;
-  // }
+  // show root as a white point whith radius rootDispRadius
+  for(int i = 0; i < rootCount; i++) {
+    if(length(z - roots[i]) < rootDispRadius) {
+      return white;
+    }
+  }
 
   // Newton Iteration
   vec2 f, fp;
@@ -74,7 +75,8 @@ vec4 newtonsMethod(vec2 point) {
     }
   }
   if(minDist > 0.1)
-    minIndex = 9;
+    return black;
+
   return vec4(colors[minIndex], 1.0);
 }
 
