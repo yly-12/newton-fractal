@@ -2,10 +2,13 @@ import NewtonFractal from './components/NewtonFractal'
 import ControlPanel from './components/ControlPanel'
 import { useState } from 'react'
 
+import { roots as defaultRootsList } from './config/config'
+
 function App() {
   const [formData, setFormData] = useState({
-    iterations: 50,
-    order: 3
+    iterations: 0,
+    order: 3,
+    defaultRootsList,
   })
   return (
     <div id='App' className='h-screen w-screen'>

@@ -2,13 +2,14 @@ export interface Props {
   formData: {
     iterations: number
     order: number
+    defaultRootsList: number[][][]
   }
   setFormData: (data: any) => void
 }
 
 export default function ControlPanel(props: Props) {
   return (
-    <div className='control-panel fixed right-0 top-0 w-1/4 h-100 bg-blue-400'>
+    <div className='control-panel fixed right-0 top-0 w-1/4 h-100 bg-blue-400 select-none' >
       <form>
         <div className=''>
           <label htmlFor='iterations' className='flex justify-between items-center select-none'>
@@ -41,6 +42,13 @@ export default function ControlPanel(props: Props) {
             />
           </label>
         </div>
+        {props.formData.defaultRootsList[props.formData.order].map((root, i) => (
+          <div key={i} className='flex justify-between items-center'>
+            <div>{`root${i + 1}`}</div>
+            <div>{root[0]}</div>
+            <div>{root[1]}</div>
+          </div>
+        ))}
       </form>
     </div>
   )
