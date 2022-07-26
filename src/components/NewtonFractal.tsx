@@ -4,7 +4,6 @@ import { roots as defaultRootsList, colors } from '../config/config'
 import vertexShaderSource from '../shaders/vertex.glsl?raw'
 import fragmentShaderSource from '../shaders/fragment.glsl?raw'
 
-
 let canvas: HTMLCanvasElement = null
 let shaderProgram: WebGLProgram = null
 let gl: WebGL2RenderingContext = null
@@ -103,6 +102,8 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
 
   shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
   const vertexPosition = gl.getAttribLocation(shaderProgram, 'aVertexPosition')
+  const projectionMatrix = gl.getUniformLocation(shaderProgram, 'uProjectionMatrix')
+  const modelViewMatrix = gl.getUniformLocation(shaderProgram, 'uModelViewMatrix')
 
   const positionBuffer = initBuffer()
   drawScene(gl, positionBuffer, shaderProgram)

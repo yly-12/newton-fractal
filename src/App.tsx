@@ -6,7 +6,7 @@ import { roots as defaultRootsList } from './config/config'
 
 function App() {
   const [formData, setFormData] = useState({
-    iterations: 0,
+    iterations: 50,
     order: 3,
     defaultRootsList,
   })
