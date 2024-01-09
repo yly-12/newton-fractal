@@ -10,7 +10,7 @@ let gl: WebGL2RenderingContext = null
 
 export interface Props {
   iterations: number
-  order: number
+  count: number
 }
 
 function screenAxisToComplex(x: number, y: number): number[] {
@@ -29,24 +29,24 @@ interface DragInfo {
 let dragInfo: DragInfo = {}
 
 export default function NewtonFractal(props: Props) {
-  const { iterations, order } = props
+  const { iterations, count } = props
   const [cursor, setCursor] = useState('default')
 
   /** Init and draw */
   useEffect(() => {
     canvas = document.getElementById('canvas') as HTMLCanvasElement
-    initGL(canvas, { iterations, order })
+    initGL(canvas, { iterations, count })
   }, [])
 
   /** Update scene */
   useEffect(() => {
     if (shaderProgram) {
-      updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[order])
+      updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[count])
     }
-  }, [iterations, order])
+  }, [iterations, count])
 
   function checkCursorRoot(x: number, y: number): number {
-    return defaultRootsList[order].findIndex(root => Math.hypot(x - root[0], y - root[1]) < 0.008)
+    return defaultRootsList[count].findIndex(root => Math.hypot(x - root[0], y - root[1]) < 0.008)
   }
 
   const handleMouseDown = (e: MouseEvent) => {
@@ -65,8 +65,8 @@ export default function NewtonFractal(props: Props) {
     if (dragInfo.dragging) {
       setCursor(dragInfo.mode === 'drag' ? 'grabbing' : 'move')
       if (dragInfo.mode === 'drag') {
-        defaultRootsList[order][dragInfo.rootIndex] = [x, y]
-        updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[order])
+        defaultRootsList[count][dragInfo.rootIndex] = [x, y]
+        updateScene(window.innerWidth, window.innerHeight, iterations, defaultRootsList[count])
       }
     } else {
       dragInfo.rootIndex = checkCursorRoot(x, y)
@@ -90,7 +90,7 @@ export default function NewtonFractal(props: Props) {
     </>
   )
 }
-async function initGL(canvas: HTMLCanvasElement, opts?: any) {
+async function initGL(canvas: HTMLCanvasElement, opts?: Props) {
   canvas.onwheel = (e: WheelEvent) => e.preventDefault()
   canvas.height = window.innerHeight
   canvas.width = window.innerWidth
@@ -102,8 +102,6 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
 
   shaderProgram = initShaderProgram(gl, vertexShaderSource, fragmentShaderSource)
   const vertexPosition = gl.getAttribLocation(shaderProgram, 'aVertexPosition')
-  const projectionMatrix = gl.getUniformLocation(shaderProgram, 'uProjectionMatrix')
-  const modelViewMatrix = gl.getUniformLocation(shaderProgram, 'uModelViewMatrix')
 
   const positionBuffer = initBuffer()
   drawScene(gl, positionBuffer, shaderProgram)
@@ -122,7 +120,7 @@ async function initGL(canvas: HTMLCanvasElement, opts?: any) {
 
     gl.useProgram(shaderProgram)
 
-    updateScene(canvas.width, canvas.height, opts.iterations, defaultRootsList[opts.order])
+    updateScene(canvas.width, canvas.height, opts.iterations, defaultRootsList[opts.count])
   }
 
   function initBuffer() {
@@ -153,7 +151,7 @@ function updateScene(width: number, height: number, iterations: number, roots: A
 function initShaderProgram(
   gl: WebGL2RenderingContext,
   vSource: string,
-  fSource: string
+  fSource: string,
 ): WebGLProgram {
   const vShader = loadShader(gl, gl.VERTEX_SHADER, vSource)
   const fShader = loadShader(gl, gl.FRAGMENT_SHADER, fSource)

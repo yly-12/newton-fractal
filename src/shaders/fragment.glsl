@@ -74,8 +74,8 @@ vec4 newtonsMethod(vec2 z) {
       minIndex = i;
     }
   }
-  if(minDist > 0.1)
-    return black;
+  // if(minDist > 0.1)
+  //   return black;
 
   return vec4(colors[minIndex], 1.0);
 }
