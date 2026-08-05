@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useState } from 'react'
+import { MouseEvent, useEffect, useRef, useState } from 'react'
 import { roots as defaultRootsList, colors } from '../config/config'
 
 import vertexShaderSource from '../shaders/vertex.glsl?raw'
@@ -26,16 +26,17 @@ interface DragInfo {
   lastPoint?: number[]
 }
 
-let dragInfo: DragInfo = {}
+const dragInfo: DragInfo = {}
 
 export default function NewtonFractal(props: Props) {
   const { iterations, count } = props
   const [cursor, setCursor] = useState('default')
+  const initialScene = useRef({ iterations, count })
 
   /** Init and draw */
   useEffect(() => {
     canvas = document.getElementById('canvas') as HTMLCanvasElement
-    initGL(canvas, { iterations, count })
+    initGL(canvas, initialScene.current)
   }, [])
 
   /** Update scene */
@@ -74,7 +75,7 @@ export default function NewtonFractal(props: Props) {
     }
   }
 
-  const handleMouseUp = (e: MouseEvent) => {
+  const handleMouseUp = () => {
     dragInfo.dragging = false
   }
 
@@ -90,7 +91,7 @@ export default function NewtonFractal(props: Props) {
     </>
   )
 }
-async function initGL(canvas: HTMLCanvasElement, opts?: Props) {
+function initGL(canvas: HTMLCanvasElement, opts: Props) {
   canvas.onwheel = (e: WheelEvent) => e.preventDefault()
   canvas.height = window.innerHeight
   canvas.width = window.innerWidth

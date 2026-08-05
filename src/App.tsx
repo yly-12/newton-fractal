@@ -11,49 +11,32 @@ function App() {
     defaultRootsList,
   })
 
-  function onKeyPress(e: KeyboardEvent) {
-    
-    switch (e.key) {
-      case 'ArrowLeft':
-        setFormData(data => {
-          return {
-            ...data,
-            count: Math.max(data.count - 1, 2),
-          }
-        });
-        break;
-      case 'ArrowRight':
-        setFormData(data => {
-          return {
-            ...data,
-            count: Math.min(data.count + 1, 10),
-          }
-        });
-        break;
-      case 'ArrowUp':
-        setFormData(data => {
-          return {
+  useEffect(() => {
+    function onKeyPress(e: KeyboardEvent) {
+      switch (e.key) {
+        case 'ArrowLeft':
+          setFormData(data => ({ ...data, count: Math.max(data.count - 1, 2) }))
+          break
+        case 'ArrowRight':
+          setFormData(data => ({ ...data, count: Math.min(data.count + 1, 10) }))
+          break
+        case 'ArrowUp':
+          setFormData(data => ({
             ...data,
             iterations: Math.min(data.iterations + 1, 500),
-          }
-        })
-        break
-      case 'ArrowDown':
-        setFormData(data => {
-          return {
+          }))
+          break
+        case 'ArrowDown':
+          setFormData(data => ({
             ...data,
             iterations: Math.max(data.iterations - 1, 0),
-          }
-        })
+          }))
+      }
     }
 
-    
-  }
-
-  useEffect(() => {
     window.addEventListener('keyup', onKeyPress)
     return () => window.removeEventListener('keyup', onKeyPress)
-  })
+  }, [])
 
   return (
     <div id='App' className='h-screen w-screen'>

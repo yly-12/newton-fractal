@@ -1,15 +1,19 @@
+import type { Dispatch, SetStateAction } from 'react'
+
+export interface FormData {
+  iterations: number
+  count: number
+  defaultRootsList: number[][][]
+}
+
 export interface Props {
-  formData: {
-    iterations: number
-    count: number
-    defaultRootsList: number[][][]
-  }
-  setFormData: (data: any) => void
+  formData: FormData
+  setFormData: Dispatch<SetStateAction<FormData>>
 }
 
 export default function ControlPanel(props: Props) {
   return (
-    <div className='control-panel fixed right-0 top-0 w-60 h-100 bg-blue-400 select-none' >
+    <div className='control-panel fixed right-0 top-0 w-60 h-100 bg-blue-400 select-none'>
       <form>
         <div className=''>
           <label htmlFor='iterations' className='flex justify-between items-center select-none'>
